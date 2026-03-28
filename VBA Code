@@ -1,0 +1,451 @@
+Option Compare Database
+
+
+Private Sub AugustFee_AfterUpdate()
+Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub AugustFeeStatus_AfterUpdate()
+
+    If Me.AugustFeeStatus = "Paid" Then
+        Me.AugustFeeDate = Date
+        If Nz(Me.AugustFee, 0) = 0 Then Me.AugustFee = Me.AgreedFee
+    Else
+        Me.AugustFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+
+
+Private Sub Command267_Click()
+    If Not IsNull(Me.ADNo) Then
+        DoCmd.OpenReport "Print Report", acViewPreview, , "ADNo='" & Me.ADNo & "'"
+    Else
+        MsgBox "No record selected"
+    End If
+End Sub
+
+Private Sub DecemberFee_AfterUpdate()
+  Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub DecemberFeeStatus_AfterUpdate()
+
+    If Me.DecemberFeeStatus = "Paid" Then
+        Me.DecemberFeeDate = Date
+        If Nz(Me.DecemberFee, 0) = 0 Then Me.DecemberFee = Me.AgreedFee
+    Else
+        Me.DecemberFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub Form_Load()
+    Dim Fee As Double
+    Dim TotalRemain As Double
+    Dim CurrentMonthIdx As Integer
+    Dim MonthArray As Variant
+    Dim i As Integer
+    Dim StatusField As String
+    Dim PaidField As String
+    Dim CalMonth As Integer
+    Dim CurrentMonthName As String
+    
+    Fee = Nz(Me.AgreedFee, 0)
+    TotalRemain = 0
+    CalMonth = Month(Date)
+    
+    MonthArray = Array("Feb", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "January")
+
+    ' --- FIX: SHOW THE FEE IN THE MONTH BOX ---
+    CurrentMonthName = MonthName(CalMonth)
+    If Nz(Me.Controls(CurrentMonthName & "Fee"), 0) = 0 Then
+        Me.Controls(CurrentMonthName & "Fee") = Fee
+    End If
+
+    ' Calculation Logic
+    If CalMonth >= 2 Then CurrentMonthIdx = CalMonth - 2 Else CurrentMonthIdx = 11
+    
+    For i = 0 To CurrentMonthIdx
+        StatusField = MonthArray(i) & "FeeStatus"
+        PaidField = MonthArray(i) & "Fee"
+        If Nz(Me.Controls(StatusField), "Unpaid") = "Unpaid" Then
+            TotalRemain = TotalRemain + Fee
+        Else
+            TotalRemain = TotalRemain + (Fee - Nz(Me.Controls(PaidField), 0))
+        End If
+    Next i
+
+    If TotalRemain < 0 Then TotalRemain = 0
+    Me.TotalPendings = TotalRemain
+End Sub
+
+Private Sub Form_Current()
+    Dim Fee As Double
+    Dim TotalRemain As Double
+    Dim CurrentMonthIdx As Integer
+    Dim MonthArray As Variant
+    Dim i As Integer
+    Dim StatusField As String
+    Dim PaidField As String
+    Dim CalMonth As Integer
+    Dim CurrentMonthName As String
+    
+    Fee = Nz(Me.AgreedFee, 0)
+    TotalRemain = 0
+    CalMonth = Month(Date)
+    
+    MonthArray = Array("Feb", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "January")
+
+    ' --- FIX: SHOW THE FEE IN THE MONTH BOX FOR THIS STUDENT ---
+    CurrentMonthName = MonthName(CalMonth)
+    If Nz(Me.Controls(CurrentMonthName & "Fee"), 0) = 0 Then
+        Me.Controls(CurrentMonthName & "Fee") = Fee
+    End If
+
+    ' Calculation Logic
+    If CalMonth >= 2 Then CurrentMonthIdx = CalMonth - 2 Else CurrentMonthIdx = 11
+    
+    For i = 0 To CurrentMonthIdx
+        StatusField = MonthArray(i) & "FeeStatus"
+        PaidField = MonthArray(i) & "Fee"
+        If Nz(Me.Controls(StatusField), "Unpaid") = "Unpaid" Then
+            TotalRemain = TotalRemain + Fee
+        Else
+            TotalRemain = TotalRemain + (Fee - Nz(Me.Controls(PaidField), 0))
+        End If
+    Next i
+
+    If TotalRemain < 0 Then TotalRemain = 0
+    Me.TotalPendings = TotalRemain
+End Sub
+
+
+
+Private Sub FebFee_AfterUpdate()
+    Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub FebFeeStatus_AfterUpdate()
+
+    If Me.FebFeeStatus = "Paid" Then
+        Me.FebFeeDate = Date
+        If Nz(Me.FebFee, 0) = 0 Then Me.FebFee = Me.AgreedFee
+    Else
+        Me.FebFeeDate = Null
+    End If
+
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+
+Private Sub JanuaryFee_AfterUpdate()
+Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub JanuaryFeeStatus_AfterUpdate()
+
+    If Me.JanuaryFeeStatus = "Paid" Then
+        Me.JanuaryFeeDate = Date
+        If Nz(Me.JanuaryFee, 0) = 0 Then Me.JanuaryFee = Me.AgreedFee
+    Else
+        Me.JanuaryFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub JulyFee_AfterUpdate()
+Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub JulyFeeStatus_AfterUpdate()
+
+    If Me.JulyFeeStatus = "Paid" Then
+        Me.JulyFeeDate = Date
+        If Nz(Me.JulyFee, 0) = 0 Then Me.JulyFee = Me.AgreedFee
+    Else
+        Me.JulyFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub MayFee_AfterUpdate()
+  Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub JuneFeeStatus_AfterUpdate()
+
+    If Me.JuneFeeStatus = "Paid" Then
+        Me.JuneFeeDate = Date
+        If Nz(Me.JuneFee, 0) = 0 Then Me.JuneFee = Me.AgreedFee
+    Else
+        Me.JuneFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub MarchFee_AfterUpdate()
+Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub MarchFeeStatus_AfterUpdate()
+
+    If Me.MarchFeeStatus = "Paid" Then
+        Me.MarchFeeDate = Date
+        If Nz(Me.MarchFee, 0) = 0 Then Me.MarchFee = Me.AgreedFee
+    Else
+        Me.MarchFeeDate = Null
+    End If
+
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub AprilFee_AfterUpdate()
+Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub AprilFeeStatus_AfterUpdate()
+
+    If Me.AprilFeeStatus = "Paid" Then
+        Me.AprilFeeDate = Date
+        If Nz(Me.AprilFee, 0) = 0 Then Me.AprilFee = Me.AgreedFee
+    Else
+        Me.AprilFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub UpdatePending()
+
+    Dim FebRemain As Double
+    Dim MarRemain As Double
+    Dim AprRemain As Double
+    Dim MaRemain As Double
+    Dim JunRemain As Double
+    Dim JulRemain As Double
+    Dim AugRemain As Double
+    Dim SepRemain As Double
+    Dim OctRemain As Double
+    Dim NovRemain As Double
+    Dim DecRemain As Double
+    Dim JanRemain As Double
+
+    ' FEB
+    If Nz(Me.FebFeeStatus, "Unpaid") = "Unpaid" Then
+        FebRemain = Nz(Me.FebFee, 0)
+    Else
+        FebRemain = 0
+    End If
+
+    ' MARCH
+    If Nz(Me.MarchFeeStatus, "Unpaid") = "Unpaid" Then
+        MarRemain = Nz(Me.MarchFee, 0)
+    Else
+        MarRemain = 0
+    End If
+
+    ' APRIL
+    If Nz(Me.AprilFeeStatus, "Unpaid") = "Unpaid" Then
+        AprRemain = Nz(Me.AprilFee, 0)
+    Else
+        AprRemain = 0
+    End If
+
+    ' MAY
+    If Nz(Me.MayFeeStatus, "Unpaid") = "Unpaid" Then
+        MaRemain = Nz(Me.MayFee, 0)
+    Else
+        MaRemain = 0
+    End If
+    
+    ' June
+    If Nz(Me.JuneFeeStatus, "Unpaid") = "Unpaid" Then
+        JunRemain = Nz(Me.JuneFee, 0)
+    Else
+        JunRemain = 0
+    End If
+
+    ' July
+    If Nz(Me.JulyFeeStatus, "Unpaid") = "Unpaid" Then
+        JulRemain = Nz(Me.JulyFee, 0)
+    Else
+        JulRemain = 0
+    End If
+    
+    ' August
+    If Nz(Me.AugustFeeStatus, "Unpaid") = "Unpaid" Then
+        AugRemain = Nz(Me.AugustFee, 0)
+    Else
+        AugRemain = 0
+    End If
+    
+    ' September
+    If Nz(Me.SeptemberFeeStatus, "Unpaid") = "Unpaid" Then
+        SepRemain = Nz(Me.SeptemberFee, 0)
+    Else
+        SepRemain = 0
+    End If
+    
+    ' October
+    If Nz(Me.OctoberFeeStatus, "Unpaid") = "Unpaid" Then
+        OctRemain = Nz(Me.OctoberFee, 0)
+    Else
+        OctRemain = 0
+    End If
+    
+    ' November
+    If Nz(Me.NovemberFeeStatus, "Unpaid") = "Unpaid" Then
+        NovRemain = Nz(Me.NovemberFee, 0)
+    Else
+        NovRemain = 0
+    End If
+    
+    ' December
+    If Nz(Me.DecemberFeeStatus, "Unpaid") = "Unpaid" Then
+        DecRemain = Nz(Me.DecemberFee, 0)
+    Else
+        DecRemain = 0
+    End If
+    
+    ' January
+    If Nz(Me.JanuaryFeeStatus, "Unpaid") = "Unpaid" Then
+        JanRemain = Nz(Me.JanuaryFee, 0)
+    Else
+        JanRemain = 0
+    End If
+    
+
+    ' Total pending = sum of all unpaid months
+    Me.TotalPendings = FebRemain + MarRemain + AprRemain + MaRemain + JunRemain + JulRemain + AugRemain + SepRemain + OctRemain + NovRemain + DecRemain + JanRemain
+
+
+End Sub
+
+Private Sub JuneFee_AfterUpdate()
+Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub MayFeeStatus_AfterUpdate()
+
+    If Me.MayFeeStatus = "Paid" Then
+        Me.MayFeeDate = Date
+        If Nz(Me.MayFee, 0) = 0 Then Me.MayFee = Me.AgreedFee
+    Else
+        Me.MayFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub NovemberFee_AfterUpdate()
+Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub NovemberFeeStatus_AfterUpdate()
+
+    If Me.NovemberFeeStatus = "Paid" Then
+        Me.NovemberFeeDate = Date
+        If Nz(Me.NovemberFee, 0) = 0 Then Me.NovemberFee = Me.AgreedFee
+    Else
+        Me.NovemberFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub OctoberFee_AfterUpdate()
+ Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub OctoberFeeStatus_AfterUpdate()
+
+    If Me.OctoberFeeStatus = "Paid" Then
+        Me.OctoberFeeDate = Date
+        If Nz(Me.OctoberFee, 0) = 0 Then Me.OctoberFee = Me.AgreedFee
+    Else
+        Me.OctoberFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub SeptemberFee_AfterUpdate()
+ Call TotalPendings_AfterUpdate
+End Sub
+
+Private Sub SeptemberFeeDate_AfterUpdate()
+ Call UpdatePending
+End Sub
+
+Private Sub SeptemberFeeStatus_AfterUpdate()
+
+    If Me.SeptemberFeeStatus = "Paid" Then
+        Me.SeptemberFeeDate = Date
+        If Nz(Me.SeptemberFee, 0) = 0 Then Me.SeptemberFee = Me.AgreedFee
+    Else
+        Me.SeptemberFeeDate = Null
+    End If
+
+    ' Always recalc total pending
+    Call TotalPendings_AfterUpdate
+
+End Sub
+
+Private Sub TotalPendings_AfterUpdate()
+    Dim Fee As Double
+    Dim TotalRemain As Double
+    Dim CurrentMonthIdx As Integer
+    Dim MonthArray As Variant
+    Dim i As Integer
+    Dim StatusField As String
+    Dim PaidField As String
+    Dim CalMonth As Integer
+    
+    Fee = Nz(Me.AgreedFee, 0)
+    TotalRemain = 0
+    CalMonth = Month(Date)
+    
+    MonthArray = Array("Feb", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "January")
+
+    If CalMonth >= 2 Then CurrentMonthIdx = CalMonth - 2 Else CurrentMonthIdx = 11
+    
+    For i = 0 To CurrentMonthIdx
+        StatusField = MonthArray(i) & "FeeStatus"
+        PaidField = MonthArray(i) & "Fee"
+        If Nz(Me.Controls(StatusField), "Unpaid") = "Unpaid" Then
+            TotalRemain = TotalRemain + Fee
+        Else
+            TotalRemain = TotalRemain + (Fee - Nz(Me.Controls(PaidField), 0))
+        End If
+    Next i
+
+    If TotalRemain < 0 Then TotalRemain = 0
+    Me.TotalPendings = TotalRemain
+End Sub
